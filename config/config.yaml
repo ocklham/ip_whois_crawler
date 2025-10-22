@@ -1,0 +1,63 @@
+# Configuración del IP WHOIS Crawler
+
+# Archivos de entrada y salida
+input:
+  file: "data/input/ips.txt"  # Archivo con las IPs a procesar (una por línea)
+
+output:
+  raw_data: "output/raw/ip_data.csv"  # Datos brutos de todas las IPs
+  statistics: "output/reports/statistics.json"  # Estadísticas agregadas
+  progress_file: "output/progress.json"  # Archivo de progreso
+
+# Configuración de procesamiento paralelo
+processing:
+  max_workers: 5  # Número de hilos paralelos (ajustar según necesidad)
+  batch_size: 100  # Tamaño de lote para guardar progreso
+  retry_attempts: 3  # Intentos de reintento en caso de error
+  retry_delay: 2  # Segundos entre reintentos
+
+# Configuración de Rate Limiting (evitar bloqueos)
+rate_limiting:
+  requests_per_minute: 45  # Peticiones por minuto (conservador para servicios gratuitos)
+  delay_between_requests: 1.5  # Segundos entre peticiones (mínimo)
+  
+# Servicios de Geolocalización (se usarán en rotación)
+geo_services:
+  # ip-api.com - Límite: 45 req/min para uso gratuito
+  - name: "ip-api"
+    url: "http://ip-api.com/json/{ip}"
+    enabled: true
+    rate_limit: 45  # peticiones por minuto
+    
+  # ipapi.co - Límite: 1000 req/día, 30000 req/mes
+  - name: "ipapi"
+    url: "https://ipapi.co/{ip}/json/"
+    enabled: true
+    rate_limit: 30  # peticiones por minuto (conservador)
+    
+  # ipinfo.io - Límite: 50000 req/mes gratuito
+  - name: "ipinfo"
+    url: "https://ipinfo.io/{ip}/json"
+    enabled: true
+    rate_limit: 60  # peticiones por minuto
+    token: ""  # Opcional: token de API si tienes cuenta
+
+# Configuración de WHOIS
+whois:
+  timeout: 10  # Timeout en segundos para consultas WHOIS
+  enabled: true
+
+# Opciones de ejecución
+execution:
+  resume_on_restart: true  # Continuar desde donde se dejó
+  clear_progress_on_complete: false  # Limpiar archivo de progreso al terminar
+  verbose: true  # Mostrar información detallada durante la ejecución
+  save_errors: true  # Guardar errores en archivo de log
+
+# Configuración de logs
+logging:
+  level: "INFO"  # DEBUG, INFO, WARNING, ERROR
+  file: "logs/crawler.log"
+  max_file_size_mb: 10
+  backup_count: 5
+

@@ -1,0 +1,17 @@
+# IP WHOIS Crawler - Dependencias
+
+# Consultas WHOIS
+ipwhois>=1.2.0
+
+# Peticiones HTTP
+requests>=2.31.0
+
+# Configuración YAML
+PyYAML>=6.0.1
+
+# Opcional: Librería adicional para WHOIS
+python-whois>=0.8.0
+
+# Opcional: Rate limiting avanzado
+ratelimit>=2.2.1
+
